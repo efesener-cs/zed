@@ -8,6 +8,7 @@ mod migrate;
 pub(crate) mod move_to_applications;
 mod open_listener;
 mod open_url_modal;
+mod postgres_panel;
 mod quick_action_bar;
 pub mod remote_debug;
 pub mod telemetry_log;
@@ -655,6 +656,10 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
 
         let docker_panel = cx.new(|cx| docker_panel::DockerPanel::new(cx));
         workspace.add_panel(docker_panel, window, cx);
+        let workspace_handle = cx.weak_entity();
+        let postgres_panel =
+            cx.new(|cx| postgres_panel::PostgresPanel::new(workspace_handle, window, cx));
+        workspace.add_panel(postgres_panel, window, cx);
         let panels_task = initialize_panels(window, cx);
         workspace.set_panels_task(panels_task);
         register_actions(app_state.clone(), workspace, window, cx);
@@ -924,6 +929,9 @@ fn register_actions(
     workspace
         .register_action(|workspace, _: &docker_panel::ToggleFocus, window, cx| {
             workspace.toggle_panel_focus::<docker_panel::DockerPanel>(window, cx);
+        })
+        .register_action(|workspace, _: &postgres_panel::ToggleFocus, window, cx| {
+            workspace.toggle_panel_focus::<postgres_panel::PostgresPanel>(window, cx);
         })
         .register_action(|_, _: &OpenDocs, _, cx| cx.open_url(DOCS_URL))
         .register_action(|_, _: &OpenStatusPage, _, cx| cx.open_url(STATUS_URL))
