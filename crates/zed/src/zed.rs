@@ -1,4 +1,5 @@
 mod app_menus;
+mod docker_panel;
 pub mod edit_prediction_registry;
 #[cfg(target_os = "macos")]
 pub(crate) mod mac_only_instance;
@@ -652,6 +653,8 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
             status_bar.add_right_item(pending_keystrokes_indicator, window, cx);
         });
 
+        let docker_panel = cx.new(|cx| docker_panel::DockerPanel::new(cx));
+        workspace.add_panel(docker_panel, window, cx);
         let panels_task = initialize_panels(window, cx);
         workspace.set_panels_task(panels_task);
         register_actions(app_state.clone(), workspace, window, cx);
@@ -919,6 +922,9 @@ fn register_actions(
     cx: &mut Context<Workspace>,
 ) {
     workspace
+        .register_action(|workspace, _: &docker_panel::ToggleFocus, window, cx| {
+            workspace.toggle_panel_focus::<docker_panel::DockerPanel>(window, cx);
+        })
         .register_action(|_, _: &OpenDocs, _, cx| cx.open_url(DOCS_URL))
         .register_action(|_, _: &OpenStatusPage, _, cx| cx.open_url(STATUS_URL))
         .register_action(|_, _: &GetMerch, _, cx| cx.open_url(MERCH_URL))
